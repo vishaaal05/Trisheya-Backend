@@ -1,4 +1,5 @@
-import { PrismaClient, ProductBadge, ProductCategory, SizeOption } from '@prisma/client';
+import { PrismaClient, ProductBadge, ProductCategory, SizeOption, UserRole } from '@prisma/client';
+import bcrypt from 'bcryptjs';
 import { LOOKBOOKS, PRODUCTS, PROMO_CODES } from '../src/data/catalog.js';
 
 const prisma = new PrismaClient();
@@ -20,6 +21,20 @@ const BADGE_MAP: Record<string, ProductBadge> = {
 
 async function main() {
   console.log('✦ Seeding Trisheya PostgreSQL database...');
+
+  // Seed Default Admin Account
+  const adminPasswordHash = await bcrypt.hash('Admin@Trisheya2026', 10);
+  await prisma.user.upsert({
+    where: { email: 'admin@trisheya.in' },
+    update: { role: UserRole.ADMIN },
+    create: {
+      name: 'Trisheya Atelier Admin',
+      email: 'admin@trisheya.in',
+      phone: '9999999999',
+      passwordHash: adminPasswordHash,
+      role: UserRole.ADMIN,
+    },
+  });
 
   // Seed Promo Codes
   for (const promo of Object.values(PROMO_CODES)) {

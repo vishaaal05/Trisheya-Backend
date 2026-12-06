@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { prisma } from '../config/prisma.js';
+import adminRoutes from '../features/admin/admin.routes.js';
 import authRoutes from '../features/auth/auth.routes.js';
 import lookbooksRoutes from '../features/lookbooks/lookbooks.routes.js';
 import newsletterRoutes from '../features/newsletter/newsletter.routes.js';
@@ -20,6 +21,7 @@ router.get('/health', async (_req, res) => {
 });
 
 // Feature-sliced route registration
+router.use('/admin', adminRoutes);
 router.use('/products/lookbooks', lookbooksRoutes);
 router.use('/lookbooks', lookbooksRoutes);
 router.use('/products', productsRoutes);

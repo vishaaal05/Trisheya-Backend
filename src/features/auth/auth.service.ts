@@ -16,6 +16,7 @@ function mapUserToDto(user: UserWithWishlist): PublicUserDto {
     name: user.name,
     email: user.email,
     phone: user.phone ?? undefined,
+    role: user.role,
     wishlist: user.wishlistItems.map((w) => w.productId),
     createdAt: user.createdAt.toISOString(),
   };
