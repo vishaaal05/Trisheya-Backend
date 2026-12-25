@@ -26,4 +26,11 @@ export const productQuerySchema = z.object({
   limit: z.coerce.number().optional(),
 });
 
+export const createReviewSchema = z.object({
+  authorName: z.string().min(2, 'Enter your name'),
+  rating: z.number().int().min(1).max(5),
+  fitFeedback: z.enum(['True to Size', 'Great for Lean Frames', 'Relaxed Drape', 'Runs Slightly Loose']),
+  comment: z.string().min(6, 'Please write a short review'),
+});
+
 export type ProductQueryParams = z.infer<typeof productQuerySchema>;

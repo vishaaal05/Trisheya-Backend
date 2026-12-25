@@ -1,8 +1,9 @@
 import { Request, Response } from 'express';
 import { AppError } from '../../shared/utils/AppError.js';
 import { asyncHandler } from '../../shared/utils/asyncHandler.js';
-import { productQuerySchema } from './products.schema.js';
+import { createReviewSchema, productQuerySchema } from './products.schema.js';
 import {
+  addProductReview,
   estimateDeliveryByPincode,
   getProductBySlug,
   listProducts,
@@ -18,6 +19,13 @@ export const getProductDetail = asyncHandler(async (req: Request, res: Response)
   const slug = String(req.params.slug || '');
   const data = await getProductBySlug(slug);
   res.json({ success: true, ...data });
+});
+
+export const postProductReview = asyncHandler(async (req: Request, res: Response) => {
+  const slug = String(req.params.slug || '');
+  const body = createReviewSchema.parse(req.body);
+  const review = await addProductReview(slug, body);
+  res.status(201).json({ success: true, review });
 });
 
 export const checkPincodeServiceability = asyncHandler(

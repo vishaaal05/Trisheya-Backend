@@ -3,7 +3,7 @@ import { prisma } from '../../config/prisma.js';
 import { AppError } from '../../shared/utils/AppError.js';
 import { mapProductToDto } from './products.mapper.js';
 import { ProductQueryParams } from './products.schema.js';
-import { CATEGORY_FROM_API } from './products.types.js';
+import { CATEGORY_FROM_API, FIT_FROM_API } from './products.types.js';
 
 export async function listProducts(query: ProductQueryParams) {
   const andConditions: Prisma.ProductWhereInput[] = [];
@@ -29,10 +29,9 @@ export async function listProducts(query: ProductQueryParams) {
   }
 
   if (query.fit && query.fit !== 'all') {
-    const validFits = ['Oversized', 'Relaxed', 'Tailored', 'Boxy'];
     const fits = query.fit
       .split(',')
-      .map((f) => validFits.find((vf) => vf.toLowerCase() === f.trim().toLowerCase()))
+      .map((f) => FIT_FROM_API[f.trim().toLowerCase()])
       .filter((f): f is FitType => Boolean(f));
 
     if (fits.length > 0) {
@@ -149,6 +148,9 @@ export async function getProductBySlug(slug: string) {
     include: {
       colors: true,
       variants: true,
+      reviews: {
+        orderBy: { createdAt: 'desc' },
+      },
     },
   });
 
@@ -171,7 +173,49 @@ export async function getProductBySlug(slug: string) {
 
   return {
     product: mapProductToDto(product),
+    reviews: product.reviews.map((r) => ({
+      id: r.id,
+      authorName: r.authorName,
+      rating: r.rating,
+      fitFeedback: r.fitFeedback,
+      comment: r.comment,
+      verifiedBuyer: r.verifiedBuyer,
+      createdAt: r.createdAt.toISOString(),
+    })),
     related: relatedRecords.map(mapProductToDto),
+  };
+}
+
+export async function addProductReview(
+  slug: string,
+  input: { authorName: string; rating: number; fitFeedback: string; comment: string }
+) {
+  const product = await prisma.product.findFirst({
+    where: { OR: [{ slug }, { id: slug }] },
+  });
+  if (!product) {
+    throw new AppError('Product not found', 404);
+  }
+
+  const review = await prisma.review.create({
+    data: {
+      productId: product.id,
+      authorName: input.authorName.trim(),
+      rating: input.rating,
+      fitFeedback: input.fitFeedback,
+      comment: input.comment.trim(),
+      verifiedBuyer: false,
+    },
+  });
+
+  return {
+    id: review.id,
+    authorName: review.authorName,
+    rating: review.rating,
+    fitFeedback: review.fitFeedback,
+    comment: review.comment,
+    verifiedBuyer: review.verifiedBuyer,
+    createdAt: review.createdAt.toISOString(),
   };
 }
 

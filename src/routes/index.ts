@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { prisma } from '../config/prisma.js';
 import adminRoutes from '../features/admin/admin.routes.js';
 import authRoutes from '../features/auth/auth.routes.js';
+import enquiriesRoutes from '../features/enquiries/enquiries.routes.js';
 import lookbooksRoutes from '../features/lookbooks/lookbooks.routes.js';
 import newsletterRoutes from '../features/newsletter/newsletter.routes.js';
 import ordersRoutes from '../features/orders/orders.routes.js';
@@ -28,5 +29,6 @@ router.use('/products', productsRoutes);
 router.use('/auth', authRoutes);
 router.use('/orders', ordersRoutes);
 router.use('/newsletter', newsletterRoutes);
+router.use('/enquiries', enquiriesRoutes);
 
 export default router;

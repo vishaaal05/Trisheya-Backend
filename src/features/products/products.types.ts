@@ -1,4 +1,4 @@
-import { ProductBadge, ProductCategory, SizeOption } from '@prisma/client';
+import { FitType, ProductBadge, ProductCategory, SizeOption } from '@prisma/client';
 
 export interface ProductColorDto {
   name: string;
@@ -31,6 +31,7 @@ export interface ProductDto {
   tags: string[];
   rating: number;
   reviewCount: number;
+  modelInfo: string;
   createdAt: string;
 }
 
@@ -48,6 +49,25 @@ export const CATEGORY_TO_API: Record<ProductCategory, string> = {
   co_ords: 'co-ords',
   layers: 'layers',
   bottoms: 'bottoms',
+};
+
+export const FIT_FROM_API: Record<string, FitType> = {
+  oversized: FitType.Oversized,
+  relaxed: FitType.Relaxed,
+  regular: FitType.Regular,
+  'slim fit': FitType.SlimFit,
+  slimfit: FitType.SlimFit,
+  tailored: FitType.Tailored,
+  boxy: FitType.Boxy,
+};
+
+export const FIT_TO_API: Record<FitType, string> = {
+  Oversized: 'Oversized',
+  Relaxed: 'Relaxed',
+  Regular: 'Regular',
+  SlimFit: 'Slim Fit',
+  Tailored: 'Tailored',
+  Boxy: 'Boxy',
 };
 
 export const BADGE_TO_API: Record<ProductBadge, string> = {

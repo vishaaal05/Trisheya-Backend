@@ -25,9 +25,10 @@ export const createProductSchema = z.object({
     'layers',
     'bottoms',
   ]),
-  fit: z.enum(['Oversized', 'Relaxed', 'Tailored', 'Boxy']),
+  fit: z.enum(['Oversized', 'Relaxed', 'Regular', 'Slim Fit', 'Tailored', 'Boxy']),
   fabric: z.string().min(2, 'Fabric composition is required'),
   gsm: z.number().int().min(80).max(800),
+  modelInfo: z.string().optional().nullable(),
   price: z.number().int().min(100),
   compareAtPrice: z.number().int().min(100).optional().nullable(),
   badge: z

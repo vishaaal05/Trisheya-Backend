@@ -162,6 +162,54 @@ async function main() {
     });
   }
 
+  // Seed initial customer reviews if none exist yet
+  const existingReviewCount = await prisma.review.count();
+  if (existingReviewCount === 0) {
+    const sampleReviews = [
+      {
+        productId: 'tri-01',
+        authorName: 'Ananya K.',
+        rating: 5,
+        fitFeedback: 'Great for Lean Frames',
+        comment:
+          'Finally an oversized tee that does not drown my shoulders. The gold embroidery looks super crisp in person.',
+      },
+      {
+        productId: 'tri-01',
+        authorName: 'Rohan M.',
+        rating: 5,
+        fitFeedback: 'True to Size',
+        comment:
+          'Heavyweight fabric with clean structure. Worn it thrice and the machine embroidery hasn’t budged.',
+      },
+      {
+        productId: 'tri-02',
+        authorName: 'Meera S.',
+        rating: 5,
+        fitFeedback: 'Great for Lean Frames',
+        comment:
+          'Bought Size XS — the proportions around the chest and sleeve length are spot-on for slim frames.',
+      },
+      {
+        productId: 'tri-03',
+        authorName: 'Kabir V.',
+        rating: 5,
+        fitFeedback: 'Relaxed Drape',
+        comment:
+          'Breathable linen blend and minimal placket stitch. Looks effortless both buttoned up and layered.',
+      },
+      {
+        productId: 'tri-04',
+        authorName: 'Diya P.',
+        rating: 5,
+        fitFeedback: 'True to Size',
+        comment:
+          'Minimal, weighty, and ultra soft. You can immediately tell this was designed with real attention to fit.',
+      },
+    ];
+    await prisma.review.createMany({ data: sampleReviews });
+  }
+
   console.log(`✓ Seeded ${PRODUCTS.length} products, ${LOOKBOOKS.length} lookbooks, and ${Object.keys(PROMO_CODES).length} promo codes.`);
 }
 

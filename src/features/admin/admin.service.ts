@@ -6,7 +6,7 @@ import { OrderStatus, ProductBadge } from '@prisma/client';
 import { prisma } from '../../config/prisma.js';
 import { AppError } from '../../shared/utils/AppError.js';
 import { mapProductToDto } from '../products/products.mapper.js';
-import { CATEGORY_FROM_API } from '../products/products.types.js';
+import { CATEGORY_FROM_API, FIT_FROM_API } from '../products/products.types.js';
 import { CreateProductInput, UpdateProductInput } from './admin.schema.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -118,9 +118,10 @@ export async function createProduct(input: CreateProductInput) {
       craftStory: input.craftStory.trim(),
       gender: input.gender,
       category: prismaCategory,
-      fit: input.fit,
+      fit: FIT_FROM_API[input.fit.toLowerCase()] ?? 'Oversized',
       fabric: input.fabric.trim(),
       gsm: input.gsm,
+      modelInfo: input.modelInfo?.trim() || null,
       price: input.price,
       compareAtPrice: input.compareAtPrice ?? null,
       badge: input.badge ? BADGE_FROM_API[input.badge] : null,
@@ -201,9 +202,14 @@ export async function updateProduct(id: string, input: UpdateProductInput) {
         ...(input.craftStory !== undefined && { craftStory: input.craftStory.trim() }),
         ...(input.gender !== undefined && { gender: input.gender }),
         ...(input.category !== undefined && { category: CATEGORY_FROM_API[input.category] }),
-        ...(input.fit !== undefined && { fit: input.fit }),
+        ...(input.fit !== undefined && {
+          fit: FIT_FROM_API[input.fit.toLowerCase()] ?? 'Oversized',
+        }),
         ...(input.fabric !== undefined && { fabric: input.fabric.trim() }),
         ...(input.gsm !== undefined && { gsm: input.gsm }),
+        ...(input.modelInfo !== undefined && {
+          modelInfo: input.modelInfo?.trim() || null,
+        }),
         ...(input.price !== undefined && { price: input.price }),
         ...(input.compareAtPrice !== undefined && {
           compareAtPrice: input.compareAtPrice,

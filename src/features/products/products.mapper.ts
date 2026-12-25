@@ -1,5 +1,10 @@
 import { Prisma, SizeOption } from '@prisma/client';
-import { BADGE_TO_API, CATEGORY_TO_API, ProductDto } from './products.types.js';
+import {
+  BADGE_TO_API,
+  CATEGORY_TO_API,
+  FIT_TO_API,
+  ProductDto,
+} from './products.types.js';
 
 export type ProductWithRelations = Prisma.ProductGetPayload<{
   include: {
@@ -9,6 +14,16 @@ export type ProductWithRelations = Prisma.ProductGetPayload<{
 }>;
 
 const SIZE_ORDER: SizeOption[] = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
+
+function defaultModelInfo(gender: string, fit: string): string {
+  if (gender === 'women') {
+    return `Model is 5'6" (168 cm), Chest 32", Waist 25" (lean frame) and wears Size S for a ${fit.toLowerCase()} silhouette.`;
+  }
+  if (gender === 'men') {
+    return `Model is 5'11" (180 cm), Chest 37", Slim/Athletic frame and wears Size M for a ${fit.toLowerCase()} drape.`;
+  }
+  return `Female model (5'6", Size S) & Male model (5'11", Size M) — tailored to drape cleanly on lean & regular frames.`;
+}
 
 export function mapProductToDto(product: ProductWithRelations): ProductDto {
   const sortedVariants = [...product.variants].sort(
@@ -22,6 +37,7 @@ export function mapProductToDto(product: ProductWithRelations): ProductDto {
   }
 
   const sortedColors = [...product.colors].sort((a, b) => a.sortOrder - b.sortOrder);
+  const fitLabel = FIT_TO_API[product.fit] || product.fit;
 
   return {
     id: product.id,
@@ -32,7 +48,7 @@ export function mapProductToDto(product: ProductWithRelations): ProductDto {
     craftStory: product.craftStory,
     gender: product.gender,
     category: CATEGORY_TO_API[product.category],
-    fit: product.fit,
+    fit: fitLabel,
     fabric: product.fabric,
     gsm: product.gsm,
     price: product.price,
@@ -52,6 +68,7 @@ export function mapProductToDto(product: ProductWithRelations): ProductDto {
     tags: product.tags,
     rating: product.rating,
     reviewCount: product.reviewCount,
+    modelInfo: product.modelInfo || defaultModelInfo(product.gender, fitLabel),
     createdAt: product.createdAt.toISOString(),
   };
 }

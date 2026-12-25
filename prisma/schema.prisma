@@ -24,6 +24,8 @@ enum ProductCategory {
 enum FitType {
   Oversized
   Relaxed
+  Regular
+  SlimFit
   Tailored
   Boxy
 }
@@ -104,11 +106,13 @@ model Product {
   tags             String[]
   rating           Float           @default(4.8)
   reviewCount      Int             @default(0)
+  modelInfo        String?
   createdAt        DateTime        @default(now())
   updatedAt        DateTime        @updatedAt
 
   colors        ProductColor[]
   variants      ProductVariant[]
+  reviews       Review[]
   wishlistItems WishlistItem[]
   lookbookItems LookbookItem[]
   orderItems    OrderItem[]
@@ -244,4 +248,50 @@ model NewsletterSubscriber {
   subscribedAt DateTime @default(now())
 
   @@map("newsletter_subscribers")
+}
+
+model Review {
+  id            String   @id @default(cuid())
+  productId     String
+  authorName    String
+  rating        Int
+  fitFeedback   String
+  comment       String
+  verifiedBuyer Boolean  @default(true)
+  createdAt     DateTime @default(now())
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId])
+  @@map("reviews")
+}
+
+model CustomisationEnquiry {
+  id                String   @id @default(cuid())
+  name              String
+  email             String
+  phone             String
+  garmentType       String
+  customisationType String
+  placement         String
+  size              String
+  customText        String?
+  designIdea        String
+  referenceImageUrl String?
+  status            String   @default("NEW")
+  createdAt         DateTime @default(now())
+
+  @@map("customisation_enquiries")
+}
+
+model ContactMessage {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  phone     String?
+  subject   String
+  message   String
+  createdAt DateTime @default(now())
+
+  @@map("contact_messages")
 }
